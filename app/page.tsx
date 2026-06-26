@@ -1,12 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Globe } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useExpenses } from '@/hooks/useExpenses';
+import { useExportHub } from '@/hooks/useExportHub';
 import SummaryCards from '@/components/dashboard/SummaryCards';
 import RecentExpenses from '@/components/dashboard/RecentExpenses';
 import ExpenseModal from '@/components/expenses/ExpenseModal';
+import ExportHub from '@/components/export/ExportHub';
 import Button from '@/components/ui/Button';
 import { Expense } from '@/types/expense';
 
@@ -23,6 +25,7 @@ const CategoryChart = dynamic(() => import('@/components/dashboard/CategoryChart
 export default function Dashboard() {
   const { expenses, summary, addExpense, isLoaded } = useExpenses();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const hub = useExportHub(expenses);
 
   const handleSave = (data: Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>) => {
     addExpense(data);
@@ -51,10 +54,23 @@ export default function Dashboard() {
             })}
           </p>
         </div>
-        <Button onClick={() => setIsModalOpen(true)}>
-          <Plus className="w-4 h-4" />
-          Add Expense
-        </Button>
+        <div className="flex items-center gap-2">
+          {/* Export Hub trigger — distinctive "connected service" button */}
+          <button
+            onClick={hub.open}
+            className="group flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-200 bg-white hover:border-indigo-300 hover:bg-indigo-50 text-sm font-medium text-gray-600 hover:text-indigo-700 transition-all shadow-sm"
+          >
+            <div className="relative">
+              <Globe className="w-4 h-4" />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-white" />
+            </div>
+            Export Hub
+          </button>
+          <Button onClick={() => setIsModalOpen(true)}>
+            <Plus className="w-4 h-4" />
+            Add Expense
+          </Button>
+        </div>
       </div>
 
       {/* Summary cards */}
@@ -80,6 +96,8 @@ export default function Dashboard() {
         onClose={() => setIsModalOpen(false)}
         onSave={handleSave}
       />
+
+      <ExportHub {...hub} />
     </div>
   );
 }
