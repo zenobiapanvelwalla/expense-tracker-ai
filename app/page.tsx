@@ -1,0 +1,85 @@
+'use client';
+
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import { useExpenses } from '@/hooks/useExpenses';
+import SummaryCards from '@/components/dashboard/SummaryCards';
+import RecentExpenses from '@/components/dashboard/RecentExpenses';
+import ExpenseModal from '@/components/expenses/ExpenseModal';
+import Button from '@/components/ui/Button';
+import { Expense } from '@/types/expense';
+
+const SpendingChart = dynamic(() => import('@/components/dashboard/SpendingChart'), {
+  ssr: false,
+  loading: () => <div className="bg-white rounded-xl border border-gray-200 shadow-sm h-[316px] animate-pulse" />,
+});
+
+const CategoryChart = dynamic(() => import('@/components/dashboard/CategoryChart'), {
+  ssr: false,
+  loading: () => <div className="bg-white rounded-xl border border-gray-200 shadow-sm h-[316px] animate-pulse" />,
+});
+
+export default function Dashboard() {
+  const { expenses, summary, addExpense, isLoaded } = useExpenses();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleSave = (data: Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>) => {
+    addExpense(data);
+  };
+
+  if (!isLoaded) {
+    return (
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Page header */}
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+          <p className="text-sm text-gray-500 mt-0.5">
+            {new Date().toLocaleDateString('en-US', {
+              weekday: 'long',
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </p>
+        </div>
+        <Button onClick={() => setIsModalOpen(true)}>
+          <Plus className="w-4 h-4" />
+          Add Expense
+        </Button>
+      </div>
+
+      {/* Summary cards */}
+      <SummaryCards summary={summary} />
+
+      {/* Charts row */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
+        <div className="lg:col-span-2">
+          <SpendingChart summary={summary} />
+        </div>
+        <div>
+          <CategoryChart summary={summary} />
+        </div>
+      </div>
+
+      {/* Recent expenses */}
+      <div className="mt-6">
+        <RecentExpenses expenses={expenses} />
+      </div>
+
+      <ExpenseModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSave={handleSave}
+      />
+    </div>
+  );
+}
