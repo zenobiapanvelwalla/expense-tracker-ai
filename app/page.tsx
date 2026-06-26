@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Download } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useExpenses } from '@/hooks/useExpenses';
 import SummaryCards from '@/components/dashboard/SummaryCards';
@@ -9,6 +9,7 @@ import RecentExpenses from '@/components/dashboard/RecentExpenses';
 import ExpenseModal from '@/components/expenses/ExpenseModal';
 import Button from '@/components/ui/Button';
 import { Expense } from '@/types/expense';
+import { exportToCSV } from '@/utils/export';
 
 const SpendingChart = dynamic(() => import('@/components/dashboard/SpendingChart'), {
   ssr: false,
@@ -51,10 +52,16 @@ export default function Dashboard() {
             })}
           </p>
         </div>
-        <Button onClick={() => setIsModalOpen(true)}>
-          <Plus className="w-4 h-4" />
-          Add Expense
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" onClick={() => exportToCSV(expenses)}>
+            <Download className="w-4 h-4" />
+            Export Data
+          </Button>
+          <Button onClick={() => setIsModalOpen(true)}>
+            <Plus className="w-4 h-4" />
+            Add Expense
+          </Button>
+        </div>
       </div>
 
       {/* Summary cards */}
