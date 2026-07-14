@@ -1,0 +1,93 @@
+Task: Implement "Top Expense Categories" page
+Branch: feature/top-expense-categories
+Worktree: /Users/suhail/Documents/Zenobia/expense-tracker-top-expense-categories
+
+WHAT WAS IMPLEMENTED
+---------------------
+A new, simple page at route /categories (app/categories/page.tsx) that lists all
+expense categories ranked by total amount spent, descending. Built entirely from
+the existing useExpenses() hook — no new state, no new backend/API, no new
+dependencies.
+
+For each category row, the page shows:
+  - Rank (1, 2, 3, ...)
+  - Category badge, colored via CATEGORY_CLASSES (same badge style used elsewhere)
+  - A slim horizontal bar (width % = share of total spend) colored via
+    CATEGORY_COLORS, giving an at-a-glance visual comparison
+  - Percentage of overall total spend (one decimal place)
+  - Number of expenses in that category (computed client-side by reducing over
+    `expenses`, since ExpenseSummary only exposes amount totals, not per-category
+    counts)
+  - Total amount spent, formatted with formatCurrency()
+
+States handled:
+  - Loading: same spinner pattern used in app/page.tsx and app/expenses/page.tsx
+    (`!isLoaded` check from useExpenses()).
+  - Empty: when there are no categories with spend (i.e. no expenses yet), shows
+    the shared EmptyState component (components/ui/EmptyState.tsx) with a
+    ListOrdered icon, wrapped in the standard card container
+    (bg-white rounded-xl border border-gray-200 shadow-sm) to match other cards.
+  - Populated: ranked list inside a single card, using the page-header pattern
+    from app/expenses/page.tsx (max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8,
+    text-2xl font-bold text-gray-900 title + text-sm text-gray-500 subtitle).
+
+FILES CREATED
+-------------
+- app/categories/page.tsx (new page/route, 'use client', derives everything from
+  useExpenses().summary.categoryBreakdown + a local expenses.reduce() for
+  per-category counts)
+
+FILES MODIFIED
+--------------
+- components/layout/Navbar.tsx
+  - Added `ListOrdered` to the lucide-react import
+  - Added a new entry to the `navLinks` array:
+      { href: '/categories', label: 'Top Categories', icon: ListOrdered }
+  - No other changes to Navbar.tsx structure/logic.
+
+DEPENDENCIES ADDED
+------------------
+None. Only used existing packages already in package.json: lucide-react (icons),
+clsx (used indirectly via existing components), and the existing
+useExpenses/useLocalStorage hooks, types/expense.ts constants
+(CATEGORY_CLASSES, CATEGORY_COLORS), utils/currency.ts (formatCurrency), and
+components/ui/EmptyState.tsx. No recharts usage was needed to keep the page
+"simple" per the task description (a percentage bar was sufficient, avoiding a
+second chart component and keeping bundle size small — 3.39 kB page size in the
+build output).
+
+VALIDATION
+----------
+1. `npx tsc --noEmit` — passed with no output/errors.
+2. `npm run build` (next build 14.2.5) — compiled successfully, all routes
+   statically generated:
+     Route (app)                              Size     First Load JS
+     ┌ ○ /                                    3.25 kB         102 kB
+     ├ ○ /_not-found                          875 B          88.3 kB
+     ├ ○ /categories                          3.39 kB        90.8 kB
+     └ ○ /expenses                            4.24 kB        95.5 kB
+   /categories appears as a new statically prerendered route, confirming the
+   page builds and type-checks correctly end-to-end.
+3. `npm run lint` (next lint / ESLint) — "No ESLint warnings or errors".
+4. No test runner is configured in package.json (scripts are only dev, build,
+   start, lint — no jest/vitest/playwright). Did not invent a test framework;
+   relied on tsc + build + lint as instructed. Per task instructions, `npm run
+   dev` was NOT started.
+
+INTEGRATION NOTES
+------------------
+- components/layout/Navbar.tsx was modified (one import line + one array entry
+  added). This file is a likely shared touchpoint for other parallel feature
+  branches that also add nav links (e.g. any other new page/feature being
+  developed concurrently in sibling worktrees). Expect a possible merge
+  conflict on the `navLinks` array and the lucide-react import line when
+  merging multiple feature branches — should be a trivial resolve (just union
+  the added entries/icons).
+- No changes were made to shared data/hook files (types/expense.ts,
+  hooks/useExpenses.ts, hooks/useLocalStorage.ts) — the page purely consumes
+  existing exports, so there is no risk of behavior change to other pages
+  (Dashboard, Expenses) that also use useExpenses().
+- Route choice: /categories (app/categories/page.tsx). If another branch also
+  claims this route name for a different purpose, that would conflict; the
+  route was chosen because "Top Categories" reads naturally as the nav label
+  and /categories was open in this worktree at time of implementation.

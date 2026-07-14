@@ -1,4 +1,10 @@
 {
+  "app/insights/page.tsx -> @/components/dashboard/MonthlyInsights": {
+    "id": "app/insights/page.tsx -> @/components/dashboard/MonthlyInsights",
+    "files": [
+      "static/chunks/_app-pages-browser_components_dashboard_MonthlyInsights_tsx.js"
+    ]
+  },
   "app/page.tsx -> @/components/dashboard/CategoryChart": {
     "id": "app/page.tsx -> @/components/dashboard/CategoryChart",
     "files": [

@@ -1,8 +1,8 @@
-// File: /Users/suhail/Documents/Zenobia/expense-tracker-ai/app/expenses/page.tsx
-import * as entry from '../../../../app/expenses/page.js'
+// File: /Users/suhail/Documents/Zenobia/expense-tracker-ai/app/insights/page.tsx
+import * as entry from '../../../../app/insights/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
-type TEntry = typeof import('../../../../app/expenses/page.js')
+type TEntry = typeof import('../../../../app/insights/page.js')
 
 // Check that the entry is a valid entry
 checkFields<Diff<{

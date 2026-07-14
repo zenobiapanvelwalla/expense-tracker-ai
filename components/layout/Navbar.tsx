@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { TrendingUp, LayoutDashboard, Receipt } from 'lucide-react';
+import { TrendingUp, LayoutDashboard, Receipt, Sparkles } from 'lucide-react';
 import { clsx } from 'clsx';
 
 const navLinks = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/expenses', label: 'Expenses', icon: Receipt },
+  { href: '/insights', label: 'Insights', icon: Sparkles },
 ];
 
 export default function Navbar() {

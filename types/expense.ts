@@ -33,6 +33,15 @@ export const CATEGORY_CLASSES: Record<ExpenseCategory, string> = {
   Other: 'bg-gray-100 text-gray-600 border-gray-200',
 };
 
+export const CATEGORY_EMOJIS: Record<ExpenseCategory, string> = {
+  Food: '🍔',
+  Transportation: '🚗',
+  Entertainment: '🎬',
+  Shopping: '🛍️',
+  Bills: '📄',
+  Other: '📦',
+};
+
 export interface Expense {
   id: string;
   amount: number;

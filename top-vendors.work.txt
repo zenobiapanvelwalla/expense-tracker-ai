@@ -1,0 +1,107 @@
+TOP VENDORS FEATURE — IMPLEMENTATION SUMMARY
+=============================================
+Branch: feature/top-vendors
+Worktree: /Users/suhail/Documents/Zenobia/expense-tracker-top-vendors
+
+WHAT WAS IMPLEMENTED
+---------------------
+A new "Top Vendors" page at the route /vendors (app/vendors/page.tsx), reachable
+via a new Navbar link. It ranks vendors (see grouping approach below) by total
+amount spent, descending, and displays for each: rank, vendor name, total
+amount (formatCurrency), number of expenses, and percentage of overall total
+spend. Loading and empty states are handled using the existing patterns
+(spinner while !isLoaded, EmptyState component when there are zero vendors).
+
+VENDOR-GROUPING APPROACH (no dedicated vendor field exists)
+-------------------------------------------------------------
+The Expense type (types/expense.ts) has no vendor/merchant field — only a
+free-text `description`. Per the task scope (simple feature, no schema
+migration), I treat `description` as the vendor identifier:
+
+- Grouping key: `description.trim().toLowerCase()` — this normalizes case and
+  surrounding whitespace so e.g. "Starbucks" and "starbucks " aggregate into
+  the same vendor bucket.
+- Displayed label: the trimmed description text from the FIRST expense
+  encountered for that key (original casing preserved), so the UI still shows
+  a human-friendly, naturally-cased name rather than a lowercased key.
+- Empty/blank descriptions (after trim) are skipped from the vendor breakdown
+  (there's nothing meaningful to rank/display for them).
+- Aggregation logic lives in a new utility, utils/vendors.ts
+  (`getVendorSummaries(expenses): VendorSummary[]`), rather than being baked
+  into hooks/useExpenses.ts, per the instruction to avoid changing that
+  hook's shared return shape (reduces conflict risk with other in-flight
+  feature branches also touching useExpenses.ts). The page computes this
+  client-side via useMemo from the existing `expenses` array + `isLoaded`
+  flag returned by useExpenses().
+
+FILES CREATED
+-------------
+- app/vendors/page.tsx
+    'use client' page component. Uses useExpenses() for `expenses` and
+    `isLoaded`, useMemo + getVendorSummaries() to derive the ranked list,
+    formatCurrency() for amounts, EmptyState for the zero-vendors case, and
+    the Store icon (lucide-react) for the empty state / nav icon. Follows
+    the same page-header pattern as app/expenses/page.tsx (max-w-7xl mx-auto
+    px-4 sm:px-6 lg:px-8 py-8, text-2xl font-bold text-gray-900 header) and
+    the same card / list-row styling conventions as
+    components/dashboard/RecentExpenses.tsx and CategoryChart.tsx
+    (bg-white rounded-xl border border-gray-200 shadow-sm, divide-y rows,
+    hover:bg-gray-50 transitions, rank shown in a small circular badge).
+
+- utils/vendors.ts
+    Exports `VendorSummary` interface { key, name, total, count, percentage }
+    and `getVendorSummaries(expenses: Expense[]): VendorSummary[]`, which
+    groups/normalizes by description as described above, computes each
+    vendor's percentage of the grand total spend, and returns the array
+    sorted by total descending.
+
+FILES MODIFIED
+--------------
+- components/layout/Navbar.tsx
+    Added `Store` to the lucide-react import, and added a new entry to the
+    `navLinks` array: { href: '/vendors', label: 'Top Vendors', icon: Store },
+    placed after the existing Expenses link. No other changes to the file's
+    structure/behavior.
+
+DEPENDENCIES ADDED
+-------------------
+None. Only used existing packages already in package.json (react, next,
+lucide-react, clsx). recharts was not needed since a ranked list/table
+(not a chart) fully satisfies the "simple" requirement.
+
+VALIDATION PERFORMED
+---------------------
+- `npx tsc --noEmit` — completed with no output / zero errors.
+- `npm run build` — production build succeeded:
+    Route (app)                              Size     First Load JS
+    ┌ ○ /                                    3.25 kB         102 kB
+    ├ ○ /_not-found                          875 B          88.3 kB
+    ├ ○ /expenses                            4.24 kB        95.5 kB
+    └ ○ /vendors                             3.15 kB        90.6 kB
+    + First Load JS shared by all            87.5 kB
+  All routes prerendered as static content (○), including the new /vendors
+  route, with no build/type errors and no ESLint issues surfaced during the
+  Next.js build's built-in lint/type-check step.
+- No test runner is configured in package.json (only dev/build/start/lint
+  scripts exist), so no automated tests were run or added; this matches the
+  existing repo, which has no test framework set up.
+- Did NOT run `npm run dev` / start the app, per instructions.
+
+INTEGRATION NOTES / POTENTIAL CONFLICTS
+-----------------------------------------
+- components/layout/Navbar.tsx was modified (added the Store import and the
+  /vendors nav link entry). This file is a natural target for other parallel
+  feature branches that also add navigation entries (e.g. a sibling
+  "top-expense-categories" feature — I noticed a
+  top-expense-categories.work.txt already exists in the main repo, implying
+  a parallel branch likely also touched Navbar.tsx). When merging, expect a
+  possible conflict in the `navLinks` array / icon imports; resolution should
+  be a straightforward manual merge (each branch just appends one array
+  entry and one icon import).
+- No changes were made to hooks/useExpenses.ts, types/expense.ts, or any
+  other shared file besides Navbar.tsx, minimizing surface area for
+  conflicts with other in-flight branches.
+- The route chosen was /vendors (app/vendors/page.tsx) — if another parallel
+  branch also implements a vendors-style page under a different path (e.g.
+  /top-vendors), that would need reconciling at merge time, but no such
+  branch was observed.
